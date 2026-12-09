@@ -42,7 +42,7 @@ root.wm_title("CAD Master Ver 1.0 December 2026 - SEED Engineering")
 root.resizable(0, 0)
 root.config(bg="LIGHTGREEN")
 
-root.geometry("1000x500")
+root.geometry("1025x650")
 tabControl = ttk.Notebook(root)
 
 ##### TAB SETTINGS #####
@@ -52,8 +52,39 @@ tabControl.add(Tab1, text=' Cad File Selection ',padding=5)
 tabControl.add(Tab2, text=' Updates and Revisions ',padding=5)
 tabControl.pack(expand=1, fill="both")
 
+#PROJECT LABEL
+Title_Lbl = Label(
+    Tab1,
+    text="CAD Master Version 1.0 2026",
+    font=("Calibri", 18, "bold"),
+    bg="darkblue",
+    fg="gold",
+    pady=5,
+    padx=5,
+    bd=3,
+
+)
+Title_Lbl.grid(
+    row=0,
+    column=0,
+    columnspan=5,
+    sticky="ew"
+)
+
+Subtitle_Lbl = Label(
+    Tab1,
+    text="MEP CAD Intelligence Platform",
+    bg="aliceblue",
+    font=("Calibri", 11)
+)
+Subtitle_Lbl.grid(
+    row=1,
+    column=0,
+    columnspan=5
+)
+
 ### PROJECT DETAILS ###
-Basic_Proj_Lbl = Label(Tab1, text='Basic Project Details:', bg="lightblue", fg="red", relief=RIDGE, width=25).grid(row=5, column=0)
+Basic_Proj_Lbl = Label(Tab1, text='Basic Project Details:', bg="lightblue", fg="red", font='Calbri 12 bold',relief=RIDGE, width=25).grid(row=5, column=0)
 Name_Proj_Lbl = Label(Tab1, text='Name of Project:', relief=RIDGE, width=25).grid(row=6, column=0)
 Name_Proj_Entry = Entry(Tab1, bg='yellow', relief=RIDGE, width=30)
 Name_Proj_Entry.grid(row=6, column=1)
@@ -79,21 +110,30 @@ Files_Selected_Lbl.grid(row=12, column=0,columnspan=2,padx=1,pady=1)
 
 #FILES SELECTED LIST BOX
 File_Listbox = (Listbox (Tab1, width=80,height=15,selectmode=EXTENDED))
-File_Listbox.grid(row=13,column=0,columnspan=2,padx=1,pady=1)
+File_Listbox.grid(row=13,column=0,columnspan=2,padx=1,pady=1,sticky="nsew")
+File_Scrollbar = Scrollbar(Tab1,orient=VERTICAL)
+File_Listbox.config(yscrollcommand=File_Scrollbar.set)
+File_Scrollbar.config(command=File_Listbox.yview)
+File_Scrollbar.grid(row=13,column=2,sticky="ns")
+
 
 #PROGRESS LIST BOX
-#LIST BOX LABEL
+
 Progress_Lbl = Label(Tab1, text='Workflow Progress:',bg='aliceblue', font='Calbri 12 bold', width=15, anchor='w')
 Progress_Lbl.grid(row=12, column=3,columnspan=2,padx=1,pady=1)
 
 #FILES SELECTED LIST BOX
 Progress_Listbox = (Listbox (Tab1, width=80,height=15,selectmode=EXTENDED))
 Progress_Listbox.grid(row=13,column=3,columnspan=2,padx=1,pady=1)
+Progress_Scrollbar = Scrollbar(Tab1,orient=VERTICAL)
+Progress_Listbox.config(yscrollcommand=Progress_Scrollbar.set)
+Progress_Scrollbar.config(command=Progress_Listbox.yview)
+Progress_Scrollbar.grid(row=13,column=5,sticky="ns")
 
 #BUTTON FRAME
 
 Button_Frame = LabelFrame(Tab1, bg="aliceblue",padx=10,pady=7,highlightbackground="blue", highlightthickness=1)
-Button_Frame.grid(row=14,column=0,columnspan=12,sticky="ew",pady=25,padx=100)
+Button_Frame.grid(row=14,column=0,columnspan=12,sticky="ew",pady=30,padx=50)
 for i in range(5):
     (Button_Frame.grid_columnconfigure
     (
@@ -105,7 +145,7 @@ Select_Button = (Button
 (
     Button_Frame,
     text="Select DXF/TXT Files",
-    font='Calbri 9 bold',
+    font='Calbri 9',
     width=20,
     command=lambda: select_files(File_Listbox,Files_Selected_Lbl),
 
@@ -117,7 +157,7 @@ Remove_Button = (Button
 (
     Button_Frame,
     text="Remove Selected Files",
-    font='Calbri 9 bold',
+    font='Calbri 9',
     width=20,
     command=lambda: remove_selected_files(File_Listbox,Files_Selected_Lbl),
 ))
@@ -129,6 +169,7 @@ Start_Processing_Button = (Button
     text="Start Processing Files",
     font='Calbri 9 bold',
     width=20,
+    bg="lightgreen",
     command=lambda: save_selected_files_to_database(),
 ))
 Start_Processing_Button.grid(row=0,column=2,padx=10)
@@ -139,7 +180,7 @@ Abt = (Button
 (
     Button_Frame,
     text='About this Application',
-    font='Calbri 9 bold',
+    font='Calbri 9',
     width=20,
     command=about
 ))
@@ -150,7 +191,7 @@ Quitter = (Button
 (
     Button_Frame,
     text='Quit',
-    font='Calbri 9 bold',
+    font='Calbri 9',
     width=20,
     command=quit_app
 ))
@@ -164,6 +205,30 @@ Report_Check_Box = Checkbutton(Button_Frame, text="Save Report to Excel", onvalu
 Report_Check_Box.grid(row=1, column=0, pady=5,padx=5)
 
 Excel_Workbook = xlwt.Workbook()
+
+#FOOTER FOR PROJECT
+Footer_Frame = Frame(
+    Tab1,
+    bg="dark khaki",
+    height=25
+)
+
+Footer_Frame.grid(
+    row=15,
+    column=0,
+    columnspan=20,
+    sticky="ew",
+    pady=(10, 0)
+)
+
+Footer_Lbl = Label(
+    Footer_Frame,
+    text="CAD Master v1.0 | SQLite Connected | © SEED Engineering",
+    bg="dark khaki",
+    fg="brown1"
+)
+
+Footer_Lbl.pack(side="left", padx=10)
 
 def start_application():
     root.mainloop()
