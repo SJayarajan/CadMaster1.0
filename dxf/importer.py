@@ -1,1 +1,0 @@
-read_dxf(file_path)

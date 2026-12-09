@@ -29,8 +29,9 @@ import os
 
 
 from Gui import file_selector
-from Gui.file_selector import (select_files,start_processing,remove_selected_files,save_selected_files_to_database)
+from Gui.file_selector import (select_files,start_processing,remove_selected_files,save_selected_files_to_database,log_progress,clear_progress)
 from Gui.dialogs import (about,quit_app)
+
 
 
 ##########################################################################################################

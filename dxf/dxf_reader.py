@@ -1,5 +1,8 @@
+#ALL THE .DFX FILE RELATED FUNCTIONS ARE STORED HERE
+
 from collections import Counter
 
+#OPEN THE DXF FILES AND READ THE DATA AND COUNT THE NUMBER OF LINES
 def read_dxf_file(file_path):
     print()
     print("Opening File")
@@ -15,6 +18,7 @@ def read_dxf_file(file_path):
     )
     return len(lines)
 
+#COUNT THE ENTITIES FOR VALUES BELOW "0" WHICH SIGNIFIES AN OBJECT
 def entity_summary(file_path):
     counts = {
         "INSERT": 0,
@@ -36,6 +40,8 @@ def entity_summary(file_path):
                 counts[value] += 1
     return counts
 
+
+#EXTRACTING THE NAMES OF INSERTS
 def extract_insert_names(file_path):
     inserts = []
     with open(
@@ -58,6 +64,7 @@ def extract_insert_names(file_path):
                     break
     return inserts
 
+#COUNT THE NUMBER OF BLOCKS
 def count_blocks(file_path):
     blocks = extract_insert_names(
         file_path
@@ -87,3 +94,96 @@ def clean_block_name(block_name):
     if len(name)<=3:
         return False
     return True
+
+def is_valid_block(block_name):
+    name = block_name.upper()
+    if "|" in name:
+        return False
+    if "$" in name:
+        return False
+    if name.startswith("*"):
+        return False
+    if "DIM" in name:
+        return False
+    if "TITLE" in name:
+        return False
+    if name.startswith("G$"):
+        return False
+    if name.startswith("A$"):
+        return False
+    if "XREF" in name:
+        return False
+    if "LOGO" in name:
+        return False
+    return True
+
+def classify_blocks(file_path):
+    blocks = extract_insert_names(
+        file_path
+    )
+    valid_blocks = []
+    ignored_blocks = []
+    for block in blocks:
+        if is_valid_block(block):
+            valid_blocks.append(block)
+        else:
+            ignored_blocks.append(block)
+    return (
+        valid_blocks,
+        ignored_blocks
+    )
+def extract_text_entities(file_path):
+    texts = []
+    with open(
+            file_path,
+            "r",
+            errors="ignore"
+    ) as f:
+        lines = f.readlines()
+    for i in range(len(lines)-5):
+        if (
+            lines[i].strip() == "0"
+            and
+            lines[i+1].strip() in (
+                "TEXT",
+                "MTEXT"
+            )
+        ):
+            entity_type = lines[i+1].strip()
+            for j in range(i, min(i+100, len(lines)-1)):
+                if lines[j].strip() == "1":
+                    text_value = lines[j+1].strip()
+                    texts.append(
+                        (
+                            entity_type,
+                            text_value
+                        )
+                    )
+                    break
+    return texts
+
+def search_texts(
+        texts,
+        keyword
+):
+    results = []
+    for text_type, value in texts:
+        if keyword.upper() in value.upper():
+            results.append(value)
+    return results
+
+def find_fixture_descriptions(texts):
+    fixtures = []
+    keywords = [
+        "LIGHT",
+        "FIXTURE",
+        "SOCKET",
+        "DB"
+    ]
+    for entity_type, value in texts:
+        text_upper = value.upper()
+        for keyword in keywords:
+            if keyword in text_upper:
+                fixtures.append(value)
+                break
+    return fixtures

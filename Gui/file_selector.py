@@ -68,3 +68,19 @@ def start_processing():
     for file in selected_files:
         print(file)
     save_selected_files_to_database()
+
+def clear_progress(progress_listbox):
+    progress_listbox.delete(
+        0,
+        "end"
+    )
+
+def log_progress(
+        progress_listbox,
+        message
+):
+    progress_listbox.insert(
+        "end",
+        message
+    )
+    progress_listbox.see("end")
