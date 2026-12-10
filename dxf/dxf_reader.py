@@ -1,5 +1,4 @@
 #ALL THE .DFX FILE RELATED FUNCTIONS ARE STORED HERE
-
 from collections import Counter
 
 #OPEN THE DXF FILES AND READ THE DATA AND COUNT THE NUMBER OF LINES
@@ -75,7 +74,8 @@ def count_blocks(file_path):
             filtered.append(block)
     return Counter(filtered)
 
-def clean_block_name(block_name):
+#FILTER OUT ALL THE BLOCK NAMES THAT ARE NOY USED IN THE BOQ
+#def clean_block_name(block_name):
     name = block_name.upper()
     if "|" in name:
         return False
@@ -95,6 +95,7 @@ def clean_block_name(block_name):
         return False
     return True
 
+#CHECK IF THE BLOCKS HAVE VALID NAMES
 def is_valid_block(block_name):
     name = block_name.upper()
     if "|" in name:
@@ -115,8 +116,11 @@ def is_valid_block(block_name):
         return False
     if "LOGO" in name:
         return False
+    if len(name)<=3:
+        return False
     return True
 
+#CLASSIFY ALL THE BLOCKS ACCORDING TO THEIR NAMES
 def classify_blocks(file_path):
     blocks = extract_insert_names(
         file_path
@@ -132,6 +136,7 @@ def classify_blocks(file_path):
         valid_blocks,
         ignored_blocks
     )
+
 def extract_text_entities(file_path):
     texts = []
     with open(
@@ -187,3 +192,113 @@ def find_fixture_descriptions(texts):
                 fixtures.append(value)
                 break
     return fixtures
+
+
+#EXTRACT THE BLOCKS WITH LAYERS
+def extract_blocks_with_layers(file_path):
+    results = []
+    with open(
+            file_path,
+            "r",
+            errors="ignore"
+    ) as f:
+        lines = f.readlines()
+    for i in range(len(lines)-1):
+        if (
+            lines[i].strip() == "0"
+            and
+            lines[i+1].strip() == "INSERT"
+        ):
+            block_name = ""
+            layer_name = ""
+            for j in range(i, min(i+100, len(lines)-1)):
+                if (
+                    not layer_name
+                    and
+                    lines[j].strip() == "8"
+                ):
+                    layer_name = lines[j+1].strip()
+                if (
+                    not block_name
+                    and
+                    lines[j].strip() == "2"
+                ):
+                    block_name = lines[j+1].strip()
+                if (
+                    block_name
+                    and
+                    layer_name
+                ):
+                    break
+            if block_name:
+                results.append(
+                    (
+                        block_name,
+                        layer_name
+                    )
+                )
+    return results
+
+#EXTRACT ALL THE DETAILS FROM BLOCKS
+def extract_block_details(file_path):
+    blocks = []
+    with open(
+            file_path,
+            "r",
+            errors="ignore"
+    ) as f:
+        lines = f.readlines()
+    for i in range(len(lines)-1):
+        if (
+            lines[i].strip() == "0"
+            and
+            lines[i+1].strip() == "INSERT"
+        ):
+            block_name = ""
+            layer_name = ""
+            x = 0.0
+            y = 0.0
+            rotation = 0.0
+            for j in range(
+                    i,
+                    min(i+150, len(lines)-1)
+            ):
+                code = lines[j].strip()
+                value = lines[j+1].strip()
+                if (
+                    not block_name
+                    and
+                    code == "2"
+                ):
+                    block_name = value
+                elif (
+                    not layer_name
+                    and
+                    code == "8"
+                ):
+                    layer_name = value
+                elif code == "10":
+                    try:
+                        x = float(value)
+                    except:
+                        pass
+                elif code == "20":
+                    try:
+                        y = float(value)
+                    except:
+                        pass
+                elif code == "50":
+                    try:
+                        rotation = float(value)
+                    except:
+                        pass
+            blocks.append(
+                (
+                    block_name,
+                    layer_name,
+                    x,
+                    y,
+                    rotation
+                )
+            )
+    return blocks

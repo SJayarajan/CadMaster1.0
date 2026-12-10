@@ -1,10 +1,15 @@
 #ALL DATABASE RELATED FUNCTION ARE SAVED HERE
 #from Gui.main_window import Progress_Listbox
 import sqlite3
+import os
 DB_PATH = "data/mepcad.db"
 def get_connection():
     try:
         conn = sqlite3.connect(DB_PATH)
+        print(
+            "DATABASE FILE =",
+            os.path.abspath(DB_PATH)
+        )
         print("Database Connected Successfully")
         return conn
     except Exception as e:
@@ -13,7 +18,6 @@ def get_connection():
         return None
 
 #SHOWING ALL THE TABLES AVAILABLE IN THE DATABASE
-
 def show_tables():
     conn = get_connection()
     cur = conn.cursor()
@@ -110,9 +114,14 @@ def get_all_drawings():
     conn.close()
     return drawings
 
+#ADDING THE BLOCK DETAILS TO THE DATABASE
 def add_block(
         drawing_id,
-        block_name
+        block_name,
+        layer_name,
+        x,
+        y,
+        rotation
 ):
     conn = get_connection()
     cur = conn.cursor()
@@ -121,15 +130,102 @@ def add_block(
         INSERT INTO blocks
         (
             drawing_id,
-            block_name
+            block_name,
+            layer_name,
+            x,
+            y,
+            rotation
         )
         VALUES
-        (?, ?)
+        (?, ?, ?, ?, ?, ?)
         """,
         (
             drawing_id,
-            block_name
+            block_name,
+            layer_name,
+            x,
+            y,
+            rotation
         )
     )
     conn.commit()
     conn.close()
+
+#GETTING THE BLOCK SUMMARY
+def get_block_summary():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT
+            block_name,
+            COUNT(*) AS qty
+        FROM blocks
+        GROUP BY block_name
+        ORDER BY qty DESC
+        """
+    )
+    results = cur.fetchall()
+    conn.close()
+    return results
+
+#GET LAYER SUMMARY
+def get_layer_summary():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT
+            layer_name,
+            COUNT(*) AS qty
+        FROM blocks
+        GROUP BY layer_name
+        ORDER BY qty DESC
+        """
+    )
+    results = cur.fetchall()
+    conn.close()
+    return results
+
+#GET ALL THE CLASSIFICATION FROM THE BLOCKS
+def get_unclassified_blocks():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT DISTINCT
+            block_name
+        FROM blocks
+        WHERE block_name NOT IN
+        (
+            SELECT object_name
+            FROM classifications
+        )
+        ORDER BY block_name
+        """
+    )
+    results = cur.fetchall()
+    conn.close()
+    return results
+
+#CLASSIFIED SUMMARY
+def get_classified_summary():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT
+            c.category,
+            COUNT(*) AS qty
+        FROM blocks b
+        INNER JOIN classifications c
+        ON TRIM(UPPER(b.block_name))
+           =
+           TRIM(UPPER(c.object_name))
+        GROUP BY c.category
+        ORDER BY qty DESC
+        """
+    )
+    results = cur.fetchall()
+    conn.close()
+    return results

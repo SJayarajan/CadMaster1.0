@@ -1,5 +1,4 @@
-# created by virtualenv automatically
-*# Python
+# Python
 __pycache__/
 *.pyc
 
@@ -15,3 +14,6 @@ __pycache__/
 
 # Logs
 *.log
+
+#Files
+test_db.py
