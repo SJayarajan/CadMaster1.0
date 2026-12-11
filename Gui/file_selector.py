@@ -2,7 +2,8 @@
 #ALL THE FILE MANIPULATION FUNCTIONS
 from tkinter import filedialog,messagebox
 import os
-from database.db_manager import add_drawing,drawing_exists
+from database.db_manager import add_drawing,drawing_exists,get_all_drawings,add_block,get_block_summary,get_classified_summary,delete_blocks_for_drawing,get_unclassified_blocks
+from dxf.dxf_reader import extract_block_details,is_valid_block
 
 selected_files = []
 
@@ -66,11 +67,136 @@ def save_selected_files_to_database():
            print(f"Saved Drawing ID : {drawing_id}")
 
 #START THE WORKFLOW OF PROCESSING ALL SELECTED FILES
-def start_processing():
-    print("Files Selected")
-    for file in selected_files:
-        print(file)
-    save_selected_files_to_database()
+def start_processing(
+            Progress_Listbox
+    ):
+        clear_progress(
+            Progress_Listbox
+        )
+        log_progress(
+            Progress_Listbox,
+            "=================================="
+        )
+        log_progress(
+            Progress_Listbox,
+            "CAD MASTER Ver 1.0 Process Started..."
+        )
+        log_progress(
+            Progress_Listbox,
+            "=================================="
+        )
+        drawings = get_all_drawings()
+        log_progress(
+            Progress_Listbox,
+            f"Drawings Loaded : {len(drawings)}"
+        )
+        for drawing in drawings:
+            drawing_id = drawing[0]
+            drawing_name = drawing[1]
+            drawing_path = drawing[2]
+            log_progress(
+                Progress_Listbox,
+                ""
+            )
+            log_progress(
+                Progress_Listbox,
+                f"Processing : {drawing_name}"
+            )
+            log_progress(
+                Progress_Listbox,
+                "Opening DXF File..."
+            )
+            blocks = extract_block_details(
+                drawing_path
+            )
+            log_progress(
+                Progress_Listbox,
+                f"INSERT Entities Found : {len(blocks)}"
+            )
+            saved_count = 0
+            log_progress(
+                Progress_Listbox,
+                "Removing Existing Blocks..."
+            )
+            delete_blocks_for_drawing(
+                drawing_id
+            )
+            for (
+                    block_name,
+                    layer_name,
+                    x,
+                    y,
+                    rotation
+            ) in blocks:
+                if is_valid_block(
+                        block_name
+                ):
+                    add_block(
+                        drawing_id,
+                        block_name,
+                        layer_name,
+                        x,
+                        y,
+                        rotation
+                    )
+
+                    saved_count += 1
+            log_progress(
+                Progress_Listbox,
+                f"Valid Blocks Saved : {saved_count}"
+            )
+        log_progress(
+            Progress_Listbox,
+            ""
+        )
+        log_progress(
+            Progress_Listbox,
+            "Generating Block Summary..."
+        )
+        summary = get_block_summary()
+        log_progress(
+            Progress_Listbox,
+            ""
+        )
+        log_progress(
+            Progress_Listbox,
+            "Top Engineering Objects.."
+        )
+        for block_name, qty in summary[:10]:
+            log_progress(
+                Progress_Listbox,
+                f"{block_name} : {qty}"
+            )
+        log_progress(
+            Progress_Listbox,
+            ""
+        )
+        log_progress(
+            Progress_Listbox,
+            "Generating Classification Summary..."
+        )
+        classified_summary = get_classified_summary()
+        for category, qty in classified_summary:
+            log_progress(
+                Progress_Listbox,
+                f"{category} : {qty}"
+            )
+        log_progress(
+            Progress_Listbox,
+            ""
+        )
+        log_progress(
+            Progress_Listbox,
+            f"Classified Objects : {sum(qty for _, qty in classified_summary)}"
+        )
+        log_progress(
+            Progress_Listbox,
+            f"Unclassified Objects : {len(get_unclassified_blocks())}"
+        )
+        log_progress(
+            Progress_Listbox,
+            "✅ Processing Complete"
+        )
 
 #CLEAR THE PROGRESS LISTBOX CONTENTS..DO AT START
 def clear_progress(progress_listbox):
@@ -89,3 +215,4 @@ def log_progress(
         message
     )
     progress_listbox.see("end")
+    progress_listbox.update()

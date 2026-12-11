@@ -229,3 +229,19 @@ def get_classified_summary():
     results = cur.fetchall()
     conn.close()
     return results
+
+#DELETE ALL THE DRAWING BLOCKS BEFORE START
+def delete_blocks_for_drawing(
+        drawing_id
+):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        DELETE FROM blocks
+        WHERE drawing_id = ?
+        """,
+        (drawing_id,)
+    )
+    conn.commit()
+    conn.close()

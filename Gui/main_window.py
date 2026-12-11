@@ -166,7 +166,10 @@ Start_Processing_Button = (Button
     font='Calbri 9 bold',
     width=20,
     bg="lightgreen",
-    command=lambda: save_selected_files_to_database(),
+    command=lambda:
+        start_processing(
+            Progress_Listbox
+        )
 ))
 Start_Processing_Button.grid(row=0,column=2,padx=10)
 
