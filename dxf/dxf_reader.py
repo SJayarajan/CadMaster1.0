@@ -70,7 +70,7 @@ def count_blocks(file_path):
     )
     filtered = []
     for block in blocks:
-        if clean_block_name(block):
+        if is_valid_block(block):
             filtered.append(block)
     return Counter(filtered)
 
@@ -137,6 +137,7 @@ def classify_blocks(file_path):
         ignored_blocks
     )
 
+#EXTRACT THE TEXT OF THE ENTITIES
 def extract_text_entities(file_path):
     texts = []
     with open(
@@ -177,6 +178,7 @@ def search_texts(
             results.append(value)
     return results
 
+#GET THE DESCRIPTION OF THE FIXTURES
 def find_fixture_descriptions(texts):
     fixtures = []
     keywords = [

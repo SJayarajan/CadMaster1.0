@@ -163,13 +163,12 @@ Start_Processing_Button = (Button
 (
     Button_Frame,
     text="Start Processing Files",
-    font='Calbri 9 bold',
+    font='Calbri 9',
     width=20,
-    bg="lightgreen",
-    command=lambda:
-        start_processing(
-            Progress_Listbox
-        )
+    command=lambda: start_processing(
+        Progress_Listbox,
+        Name_Proj_Entry.get()
+    ),
 ))
 Start_Processing_Button.grid(row=0,column=2,padx=10)
 

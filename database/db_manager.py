@@ -245,3 +245,27 @@ def delete_blocks_for_drawing(
     )
     conn.commit()
     conn.close()
+
+#CLEAR ALL THE DATABASES
+def clear_blocks():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        DELETE FROM blocks
+        """
+    )
+    conn.commit()
+    conn.close()
+
+#CLEAR TEXT ENTITIES
+def clear_text_entities():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        DELETE FROM text_entities
+        """
+    )
+    conn.commit()
+    conn.close()

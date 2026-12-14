@@ -2,7 +2,7 @@
 #ALL THE FILE MANIPULATION FUNCTIONS
 from tkinter import filedialog,messagebox
 import os
-from database.db_manager import add_drawing,drawing_exists,get_all_drawings,add_block,get_block_summary,get_classified_summary,delete_blocks_for_drawing,get_unclassified_blocks
+from database.db_manager import add_drawing,drawing_exists,get_all_drawings,add_block,get_block_summary,get_classified_summary,delete_blocks_for_drawing,get_unclassified_blocks,clear_blocks
 from dxf.dxf_reader import extract_block_details,is_valid_block
 
 selected_files = []
@@ -68,7 +68,8 @@ def save_selected_files_to_database():
 
 #START THE WORKFLOW OF PROCESSING ALL SELECTED FILES
 def start_processing(
-            Progress_Listbox
+            Progress_Listbox,project_name
+
     ):
         clear_progress(
             Progress_Listbox
@@ -85,6 +86,17 @@ def start_processing(
             Progress_Listbox,
             "=================================="
         )
+        log_progress(
+            Progress_Listbox,
+            "Clearing Previous Extraction Data..."
+        )
+        clear_blocks()
+        log_progress(
+            Progress_Listbox,
+            "Blocks Table Cleared"
+        )
+
+
         drawings = get_all_drawings()
         log_progress(
             Progress_Listbox,
@@ -176,6 +188,24 @@ def start_processing(
             "Generating Classification Summary..."
         )
         classified_summary = get_classified_summary()
+        from reports.report_generator import (generate_excel_report)
+        log_progress(
+            Progress_Listbox,
+            ""
+        )
+        log_progress(
+            Progress_Listbox,
+            "Generating Excel Report..."
+        )
+        report_path = (
+            generate_excel_report(
+                project_name
+            )
+        )
+        log_progress(
+            Progress_Listbox,
+            f"Report Saved : {report_path}"
+        )
         for category, qty in classified_summary:
             log_progress(
                 Progress_Listbox,
