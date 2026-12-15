@@ -163,11 +163,14 @@ Start_Processing_Button = (Button
 (
     Button_Frame,
     text="Start Processing Files",
-    font='Calbri 9',
+    font='Calbri 9 bold',
     width=20,
+    bg="green",
+    fg="white",
     command=lambda: start_processing(
         Progress_Listbox,
-        Name_Proj_Entry.get()
+        Name_Proj_Entry.get(),
+        Progress_Bar
     ),
 ))
 Start_Processing_Button.grid(row=0,column=2,padx=10)
@@ -200,6 +203,13 @@ Excel_Report = IntVar()
 Report_Check_Box = Checkbutton(Button_Frame, text="Save Report to Excel", onvalue=1, offvalue=0, font='Calbri 9 bold',
                                variable=Excel_Report,bg="aliceblue")
 Report_Check_Box.grid(row=1, column=0, pady=5,padx=5)
+
+#PROGRESS BAR
+Progress_Bar_Lbl = Label(Button_Frame, text='Workflow Progress:',font='Calbri 10 bold', width=15, anchor='w',bg="aliceblue")
+Progress_Bar_Lbl.grid(row=2, column=0, pady=5,padx=1)
+Progress_Bar = ttk.Progressbar(Button_Frame, orient=HORIZONTAL, length=150, mode='determinate')
+Progress_Bar.grid(row=2, column=1, pady=5,padx=1)
+
 
 Excel_Workbook = xlwt.Workbook()
 

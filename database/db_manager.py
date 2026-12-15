@@ -6,11 +6,11 @@ DB_PATH = "data/mepcad.db"
 def get_connection():
     try:
         conn = sqlite3.connect(DB_PATH)
-        print(
-            "DATABASE FILE =",
-            os.path.abspath(DB_PATH)
-        )
-        print("Database Connected Successfully")
+#        print(
+#           "DATABASE FILE =",
+#            os.path.abspath(DB_PATH)
+#        )
+#        print("Database Connected Successfully")
         return conn
     except Exception as e:
         print("Database Connection Error")
@@ -265,6 +265,18 @@ def clear_text_entities():
     cur.execute(
         """
         DELETE FROM text_entities
+        """
+    )
+    conn.commit()
+    conn.close()
+
+#CLEAR ALL THE DRAWINGS FROM THE DRAWINGS DATABASE
+def delete_drawings_from_database():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        DELETE FROM drawings
         """
     )
     conn.commit()
