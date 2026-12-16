@@ -210,7 +210,7 @@ def update_progressbar(
         progress_bar,
        value
 ):
-    progress_bar['value'] =value
+    progress_bar['value'] =value*100/150
     progress_bar['text']="Completed:"+str(value*100/150)+" %"
     progress_bar.update()
 

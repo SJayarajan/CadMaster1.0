@@ -1,16 +1,13 @@
 #ALL DATABASE RELATED FUNCTION ARE SAVED HERE
-#from Gui.main_window import Progress_Listbox
+
 import sqlite3
 import os
 DB_PATH = "data/mepcad.db"
+
+#OPEN THE DATABASE THAT IS STORED IN DB_PATH AND ONLY DISPLAY IF THERE IS AN ERROR
 def get_connection():
     try:
         conn = sqlite3.connect(DB_PATH)
-#        print(
-#           "DATABASE FILE =",
-#            os.path.abspath(DB_PATH)
-#        )
-#        print("Database Connected Successfully")
         return conn
     except Exception as e:
         print("Database Connection Error")
@@ -48,7 +45,6 @@ def add_project(project_name):
     conn.commit()
     conn.close()
     print("Project Added")
-
 
 #ADD THE DRAWING NUMBER INTO THE DRAWINGS TABLE
 def add_drawing(
@@ -169,7 +165,7 @@ def get_block_summary():
     conn.close()
     return results
 
-#GET LAYER SUMMARY
+#GET LAYER SUMMARY FROM THE DATABASE
 def get_layer_summary():
     conn = get_connection()
     cur = conn.cursor()
