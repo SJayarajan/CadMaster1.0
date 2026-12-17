@@ -200,7 +200,7 @@ Quitter.grid(row=0,column=4,padx=10)
 
 # REPORT IN EXCEL CHECKBOX
 Excel_Report = IntVar()
-Report_Check_Box = Checkbutton(Button_Frame, text="Save Report to Excel", onvalue=1, offvalue=0, font='Calbri 9 bold',
+Report_Check_Box = Checkbutton(Button_Frame, text="Save Data in BOQ", onvalue=1, offvalue=0, font='Calbri 9 bold',
                                variable=Excel_Report,bg="aliceblue")
 Report_Check_Box.grid(row=1, column=0, pady=5,padx=5)
 

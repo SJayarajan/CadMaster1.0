@@ -277,3 +277,37 @@ def delete_drawings_from_database():
     )
     conn.commit()
     conn.close()
+
+#STORING POLYLINE DATA IN DATABASE
+# SAVE EXTRACTED POLYLINE INTO DATABASE
+def add_polyline(drawing_id,handle,entity_type,layer_name,entity_colour,effective_colour,vertices,length):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        INSERT INTO polylines
+        (
+            drawing_id,
+            handle,
+            entity_type,
+            layer_name,
+            entity_colour,
+            effective_colour,
+            vertices,
+            length
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            drawing_id,
+            handle,
+            entity_type,
+            layer_name,
+            entity_colour,
+            effective_colour,
+            vertices,
+            length
+        )
+    )
+    conn.commit()
+    conn.close()
